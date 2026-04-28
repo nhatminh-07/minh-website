@@ -1,0 +1,22 @@
+---
+export interface Props {
+  title: string;
+  excerpt?: string;
+  date?: string;
+  href?: string;
+}
+
+const { title, excerpt, date, href = '#' } = Astro.props as Props;
+---
+<article class="post-card">
+  <h3><a href={href}>{title}</a></h3>
+  {excerpt && <p class="excerpt">{excerpt}</p>}
+  {date && <div class="date">{date}</div>}
+</article>
+
+<style>
+  .post-card{padding:18px;border-radius:12px;background:white;border:1px solid rgba(0,0,0,0.04)}
+  .post-card h3{margin:0 0 8px}
+  .post-card .excerpt{margin:0;color:rgba(0,0,0,0.65)}
+  .post-card .date{margin-top:10px;font-size:0.86rem;color:rgba(0,0,0,0.45)}
+</style>

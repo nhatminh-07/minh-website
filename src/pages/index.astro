@@ -1,11 +1,334 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PostCard from '../components/PostCard.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+// load all markdown posts in src/content/posts
+const modules = import.meta.glob('../content/posts/*.md', { eager: true }) as Record<string, any>;
+const posts = Object.values(modules)
+	.map((m: any) => ({
+		title: m.frontmatter?.title || m.title || 'Untitled',
+		excerpt: m.frontmatter?.description || m.excerpt || '',
+		date: m.frontmatter?.date || '',
+		href: '#',
+	}))
+	.sort((a: any, b: any) => String(b.date).localeCompare(a.date));
+
+type Post = {
+	title: string;
+	excerpt: string;
+	tag: string;
+	date: string;
+	readTime: string;
+	href: string;
+};
+
+const featuredPost: Post = {
+	title: 'Writing about AI systems with clarity and structure',
+	excerpt:
+		'An opening essay that blends technical notes, product decisions, and field observations into a readable long-form post.',
+	tag: 'Featured essay',
+		date: 'April 2026',
+	readTime: '8 min read',
+	href: '#featured',
+};
+
+const latestPosts: Post[] = [
+	{
+		title: 'A practical checklist for publishing thoughtful research notes',
+		excerpt:
+			'Use this structure to turn rough experiments into consistent posts that are easier to scan and reuse.',
+		tag: 'Publishing',
+		date: 'April 24, 2026',
+		readTime: '5 min read',
+		href: '#post-1',
+	},
+	{
+		title: 'Designing a blog homepage that feels editorial, not generic',
+		excerpt:
+			'An approach to layout, typography, and section rhythm that gives a blog its own point of view.',
+		tag: 'Design',
+		date: 'April 18, 2026',
+		readTime: '6 min read',
+		href: '#post-2',
+	},
+	{
+		title: 'Why every technical blog needs a strong first paragraph',
+		excerpt:
+			'A short guide to opening posts with context, stakes, and a clear promise to the reader.',
+		tag: 'Writing',
+		date: 'April 10, 2026',
+		readTime: '4 min read',
+		href: '#post-3',
+	},
+];
+
+const stats = [
+	{ value: '24', label: 'Published essays' },
+	{ value: '12k', label: 'Monthly readers' },
+	{ value: '3', label: 'Writing themes' },
+];
 ---
 
-<Layout>
-	<Welcome />
+---
+<Layout title="Minh Website | Blog" description="A clean, editorial blog template built with Astro and TypeScript.">
+  <Header title="Minh Website" />
+
+  <main class="page">
+	<section class="hero">
+	  <h1>Notes, essays, and a writable personal wiki</h1>
+	  <p class="intro">A homepage that routes to Main, Experience, and Blogs. Add Markdown files under <code>src/content/posts/</code> to publish.</p>
+
+	  <div class="card-row">
+		<a class="big-card" href="/main">Main</a>
+		<a class="big-card" href="/experience">Experience</a>
+		<a class="big-card" href="/blogs">Blogs</a>
+	  </div>
+	</section>
+
+	<section class="latest" id="latest">
+	  <div class="section-heading">
+		<span>Latest writing</span>
+		<h2>Recent posts</h2>
+	  </div>
+
+	  <div class="grid">
+		{posts.map((p) => (
+		  <PostCard title={p.title} excerpt={p.excerpt} date={p.date} href={p.href} />
+		))}
+	  </div>
+	</section>
+  </main>
+
+  <Footer />
 </Layout>
+
+<style>
+	.page {
+		width: min(1100px, calc(100% - 32px));
+		margin: 0 auto;
+		padding: 48px 0 72px;
+		font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+	}
+
+	.hero,
+	.featured,
+	.latest {
+		background: rgba(255, 248, 240, 0.8);
+		backdrop-filter: blur(14px);
+		border: 1px solid rgba(63, 44, 30, 0.08);
+		border-radius: 28px;
+		box-shadow: 0 24px 80px rgba(61, 42, 26, 0.08);
+	}
+
+	.hero {
+		padding: clamp(28px, 5vw, 56px);
+	}
+
+	.eyebrow,
+	.section-heading span,
+	.card-top,
+	.meta,
+	.card-bottom,
+	.stat span {
+		text-transform: uppercase;
+		letter-spacing: 0.14em;
+		font-size: 0.74rem;
+	}
+
+	.eyebrow,
+	.section-heading span {
+		color: #8b5e34;
+	}
+
+	h1,
+	h2,
+	h3 {
+		margin: 0;
+		font-family: Georgia, 'Times New Roman', serif;
+		font-weight: 700;
+		line-height: 1;
+		color: #24190f;
+	}
+
+	h1 {
+		max-width: 12ch;
+		margin-top: 16px;
+		font-size: clamp(3rem, 7vw, 6rem);
+		line-height: 0.95;
+	}
+
+	.intro {
+		max-width: 62ch;
+		margin: 20px 0 0;
+		font-size: 1.08rem;
+		line-height: 1.8;
+		color: rgba(36, 25, 15, 0.78);
+	}
+
+	.hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 14px;
+		margin-top: 28px;
+	}
+
+	.hero-actions a,
+	.card h3 a {
+		text-decoration: none;
+	}
+
+	.primary,
+	.secondary {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 14px 20px;
+		border-radius: 999px;
+		font-weight: 600;
+		transition:
+			transform 180ms ease,
+			background 180ms ease,
+			border-color 180ms ease;
+	}
+
+	.primary {
+		background: #24190f;
+		color: #f8efe5;
+	}
+
+	.secondary {
+		border: 1px solid rgba(36, 25, 15, 0.16);
+		color: #24190f;
+		background: rgba(255, 255, 255, 0.5);
+	}
+
+	.primary:hover,
+	.secondary:hover,
+	.card h3 a:hover {
+		transform: translateY(-1px);
+	}
+
+	.stats {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 14px;
+		margin-top: 34px;
+	}
+
+	.stat {
+		padding: 18px;
+		border-radius: 20px;
+		background: rgba(255, 255, 255, 0.55);
+		border: 1px solid rgba(63, 44, 30, 0.08);
+	}
+
+	.stat strong {
+		display: block;
+		font-size: clamp(1.8rem, 4vw, 2.6rem);
+		font-family: Georgia, 'Times New Roman', serif;
+		color: #24190f;
+	}
+
+	.stat span {
+		display: block;
+		margin-top: 8px;
+		color: rgba(36, 25, 15, 0.72);
+	}
+
+	.featured,
+	.latest {
+		margin-top: 22px;
+		padding: clamp(24px, 4vw, 40px);
+	}
+
+	.section-heading h2 {
+		margin-top: 10px;
+		font-size: clamp(2rem, 4vw, 3.1rem);
+	}
+
+	.featured p,
+	.card p {
+		margin: 16px 0 0;
+		line-height: 1.75;
+		color: rgba(36, 25, 15, 0.78);
+	}
+
+	.meta,
+	.card-top,
+	.card-bottom {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px 16px;
+		color: rgba(36, 25, 15, 0.58);
+	}
+
+	.meta {
+		margin-top: 24px;
+	}
+
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 18px;
+		margin-top: 22px;
+	}
+
+	.card {
+		padding: 22px;
+		border-radius: 24px;
+		background: rgba(255, 255, 255, 0.55);
+		border: 1px solid rgba(63, 44, 30, 0.08);
+	}
+
+	.card-top {
+		justify-content: space-between;
+	}
+
+	.card h3 {
+		margin-top: 14px;
+		font-size: 1.45rem;
+		line-height: 1.1;
+	}
+
+	.card h3 a {
+		color: #24190f;
+	}
+
+	.card-bottom {
+		margin-top: 20px;
+	}
+
+	@media (max-width: 900px) {
+		.stats,
+		.grid {
+			grid-template-columns: 1fr;
+		}
+
+		h1 {
+			max-width: 100%;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.page {
+			width: min(100% - 20px, 1100px);
+			padding: 20px 0 40px;
+		}
+
+		.hero,
+		.featured,
+		.latest {
+			border-radius: 22px;
+		}
+
+		h1 {
+			font-size: clamp(2.5rem, 15vw, 4rem);
+		}
+
+		.intro {
+			font-size: 1rem;
+		}
+	}
+</style>

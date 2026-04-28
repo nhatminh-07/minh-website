@@ -9,6 +9,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "format": "prettier --write \"src/**/*.{astro,ts,js,md}\"",
     "astro": "astro"
   },
   "dependencies": {
